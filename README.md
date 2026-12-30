@@ -3,8 +3,14 @@
 Probabilistic day-ahead electricity demand forecasts for seven US grid operators, scored
 against the operators' own forecasts.
 
-**Status:** the data pipeline, Bayesian model, backtest and app work locally. Deployment and daily
-automation come next.
+**[Open the live app](https://gridodds.streamlit.app)**
+
+[![CI](https://github.com/atharvahatekar/gridodds/actions/workflows/ci.yml/badge.svg)](https://github.com/atharvahatekar/gridodds/actions/workflows/ci.yml)
+
+[![Forecast page of the GridOdds app](docs/screenshot.png)](https://gridodds.streamlit.app)
+
+**Status:** the app is live with the most recently published forecast. Forecasts are published by
+hand for now; daily automation comes next.
 
 ## Results
 
