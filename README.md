@@ -9,8 +9,8 @@ against the operators' own forecasts.
 
 [![Forecast page of the GridOdds app](docs/screenshot.png)](https://gridodds.streamlit.app)
 
-**Status:** the app is live with the most recently published forecast. Forecasts are published by
-hand for now; daily automation comes next.
+A [GitHub Actions job](.github/workflows/daily.yml) refits the model every day, forecasts tomorrow
+and scores the forecasts whose outcome is known.
 
 ## Results
 
@@ -65,6 +65,17 @@ measured in each region and need a centred parameterisation; holiday and weekday
 and need a non-centred one. Using each where it fits solved it. Over all 13 refits of the backtest,
 the pooled model has a maximum R-hat of 1.016, a minimum bulk ESS of 449 and 1 divergence.
 
+## Live record
+
+The backtest is reconstructed after the fact. The live record is not:
+
+- Each day's forecasts are added to
+  [`artifacts/live_forecasts.csv`](artifacts/live_forecasts.csv) before the day begins. Existing
+  rows are never changed, and the file's commit history shows when each was made.
+- Once EIA publishes the actual demand, `artifacts/live_results.csv` scores them. The operators'
+  forecasts are added at that point, because EIA does not reliably publish them a day ahead.
+- Nothing is published if the sampler fails its convergence checks.
+
 ## How leakage is avoided
 
 A forecast for day *t* is issued during day *t-1*, when demand is known through day *t-2*.
@@ -96,7 +107,7 @@ the key there. Without one, the shared demo key works for about one download an 
 ```
 uv sync
 uv run gridodds update     # download data
-uv run gridodds publish    # fit and forecast tomorrow, for the app
+uv run gridodds publish    # score past forecasts, then fit and forecast tomorrow
 uv run gridodds backtest   # refit everything over the past year; about 25 minutes on a laptop
 uv run pytest
 ```
@@ -122,6 +133,7 @@ uv pip install --python .venv-app -r app/requirements.txt
 | `src/gridodds/baselines.py` | Baseline models |
 | `src/gridodds/bayes.py` | PyMC models, sampling and prediction |
 | `src/gridodds/backtest.py` | Rolling backtest and scores |
+| `src/gridodds/live.py` | Log of live forecasts and their scores |
 | `src/gridodds/publish.py` | Tomorrow's forecast and the files for the app |
 | `app/` | Streamlit app |
 | `experiments/` | One-off studies |

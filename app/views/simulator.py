@@ -37,7 +37,11 @@ def cost(schedule, demand):
     return short * np.maximum(demand - schedule, 0) + surplus * np.maximum(schedule - demand, 0)
 
 
-row = load("forecast").set_index("region").loc[region]
+forecasts = load("forecast").set_index("region")
+if region not in forecasts.index:
+    st.info("There is no forecast for this region today, because its source data is incomplete.")
+    st.stop()
+row = forecasts.loc[region]
 levels = np.arange(1, 100) / 100
 quantiles = row[[f"q{q:.2f}" for q in levels]].to_numpy(float)
 schedule, median = np.interp(best, levels, quantiles), quantiles[49]

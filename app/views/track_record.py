@@ -1,16 +1,53 @@
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-from common import BLUE, INK, MODELS, MUTED, band, load, load_meta, scores, show, style
+from common import BLUE, INK, MODELS, MUTED, band, load, load_live, load_meta, scores, show, style
 
 meta = load_meta()
 backtest = load("backtest")
 first, last = backtest["date"].min(), backtest["date"].max()
 st.title("Track record")
+
+names = {**{m: label for m, (label, _) in MODELS.items()}, "pymc_separate": "Bayesian, no pooling"}
+HEADINGS = ["Pinball loss (%)", "MAPE (%)", "90% coverage (%)", "90% width (%)"]
+
+
+def score_table(df: pd.DataFrame) -> None:
+    table = scores(df).sort_values("pinball")
+    table.index = table.index.map(names).rename("Model")
+    table.columns = HEADINGS
+    st.dataframe(table.style.format("{:.2f}"), width="stretch")
+
+
+st.header("Live")
+live = load_live()
+if len(live):
+    # Score every model on the same region-days.
+    live = live[live.groupby(["date", "region"])["model"].transform("nunique") == len(MODELS)]
+if len(live):
+    days = live["date"].nunique()
+    st.write(
+        f"Forecasts made before the day began, scored since: {days} day{'s' * (days != 1)} and "
+        f"{len(live) // len(MODELS)} regional forecasts so far."
+    )
+    score_table(live)
+    if days < 60:
+        st.caption("With so few days, these numbers are still mostly luck. See the backtest below.")
+else:
+    st.info(
+        "Live forecasting has just started. Scores appear here once actual demand is published, "
+        "about two days after each forecast."
+    )
+st.caption(
+    "Every forecast is logged in a [public file](https://github.com/atharvahatekar/gridodds/blob/"
+    "main/artifacts/live_forecasts.csv) that is only ever added to, so its history shows when "
+    "each one was made."
+)
+
+st.header("Backtest")
 st.write(
-    f"This is a backtest, not a live record: {first:%d %B %Y} to {last:%d %B %Y}, using only "
-    "what was known when each forecast would have been made. All models are scored on the same "
-    "days."
+    f"{first:%d %B %Y} to {last:%d %B %Y}, using only what was known when each forecast would "
+    "have been made. All models are scored on the same days."
 )
 options = {"ALL": "All regions", **meta["regions"]}
 region = st.selectbox("Region", list(options), format_func=options.get)
@@ -24,12 +61,8 @@ two.metric("Days inside the 90% range", f"{pymc['coverage']:.1f}%", help="Should
 gain = 100 * (1 - pymc["pinball"] / table.loc["seasonal_naive", "pinball"])
 three.metric("Improvement on same day last week", f"{gain:.0f}%", help="In pinball loss.")
 
-names = {**{m: label for m, (label, _) in MODELS.items()}, "pymc_separate": "Bayesian, no pooling"}
-shown = table.sort_values("pinball")
-shown.index = shown.index.map(names).rename("Model")
-shown.columns = ["Pinball loss (%)", "MAPE (%)", "90% coverage (%)", "90% width (%)"]
 st.subheader("Scores")
-st.dataframe(shown.style.format("{:.2f}"), width="stretch")
+score_table(view)
 st.caption(
     "All but coverage are percentages of actual demand. Pinball loss scores the whole range of "
     "outcomes, not just the middle: lower is better. The operator publishes one number, so its "

@@ -30,6 +30,13 @@ def load(name: str) -> pd.DataFrame:
 
 
 @st.cache_data(ttl=600)
+def load_live() -> pd.DataFrame:
+    """Forecasts made before the fact and scored since. Empty until the first day is over."""
+    path = ARTIFACTS / "live_results.csv"
+    return pd.read_csv(path, parse_dates=["date"]) if path.exists() else pd.DataFrame()
+
+
+@st.cache_data(ttl=600)
 def load_meta() -> dict:
     return json.loads((ARTIFACTS / "meta.json").read_text(encoding="utf-8"))
 

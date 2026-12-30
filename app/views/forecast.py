@@ -1,7 +1,20 @@
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-from common import BLUE, HOURS, INK, band, gw, load, load_meta, region_picker, scores, show, style
+from common import (
+    BLUE,
+    HOURS,
+    INK,
+    band,
+    gw,
+    load,
+    load_live,
+    load_meta,
+    region_picker,
+    scores,
+    show,
+    style,
+)
 
 meta = load_meta()
 target = pd.Timestamp(meta["target_date"])
@@ -12,7 +25,11 @@ if target < pd.Timestamp.now("America/New_York").tz_localize(None).normalize():
 
 region = region_picker("forecast_region")
 name = meta["regions"][region]
-row = load("forecast").set_index("region").loc[region]
+forecasts = load("forecast").set_index("region")
+if region not in forecasts.index:
+    st.info(f"There is no forecast for {name} today, because its source data is incomplete.")
+    st.stop()
+row = forecasts.loc[region]
 backtest = load("backtest")
 table = scores(backtest[backtest["region"] == region])
 
@@ -26,7 +43,8 @@ right.metric(
 )
 
 recent = load("recent").query("region == @region")
-past = backtest[(backtest["region"] == region) & (backtest["model"] == "pymc_pooled")]
+past = pd.concat([backtest, load_live()])
+past = past[(past["region"] == region) & (past["model"] == "pymc_pooled")].sort_values("date")
 past = past[past["date"] >= recent["date"].min()]
 scale = HOURS * 1000
 dates = [*past["date"], target]
@@ -52,8 +70,9 @@ fig.add_scatter(
 st.subheader(f"{name}: last six weeks and the next forecast")
 show(style(fig, "Average demand (GW)"))
 st.caption(
-    f"The last point is the new forecast. Earlier ones come from the backtest and used only what "
-    f"was known at the time. Demand data runs through {meta['demand_through']}."
+    "The last point is the new forecast. Earlier ones used only what was known at the time: up to "
+    f"{backtest['date'].max():%d %B %Y} they come from the backtest, later ones were made live. "
+    f"Demand data runs through {meta['demand_through']}."
 )
 
 with st.expander("All regions as a table"):

@@ -35,6 +35,9 @@ def main() -> None:
         from gridodds.publish import publish  # Imported here because PyMC is slow to load.
 
         forecast = publish(panel)
+        if forecast is None:
+            print("Tomorrow is already forecast. Scores are up to date.")
+            return
         print(forecast[["region", "date", "q0.05", "q0.50", "q0.95"]].round(0).to_string())
         return
 
