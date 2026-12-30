@@ -1,0 +1,21 @@
+{
+  "target_date": "2026-12-31",
+  "created_at": "2026-12-30 08:54 UTC",
+  "demand_through": "2026-12-29",
+  "training_rows": 7319,
+  "regions": {
+    "ERCO": "ERCOT (Texas)",
+    "CISO": "California ISO",
+    "PJM": "PJM (Mid-Atlantic)",
+    "MISO": "MISO (Midwest)",
+    "SWPP": "Southwest Power Pool",
+    "NYIS": "New York ISO",
+    "ISNE": "ISO New England"
+  },
+  "diagnostics": {
+    "max_rhat": 1.0068943404909392,
+    "min_ess_bulk": 706.1145741247099,
+    "min_ess_tail": 832.5189974286773,
+    "divergences": 1
+  }
+}
