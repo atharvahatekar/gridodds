@@ -1,8 +1,8 @@
 {
-  "target_date": "2027-01-01",
-  "created_at": "2026-12-31 20:57 UTC",
-  "demand_through": "2026-12-30",
-  "training_rows": 7327,
+  "target_date": "2027-01-02",
+  "created_at": "2027-01-01 21:23 UTC",
+  "demand_through": "2026-12-31",
+  "training_rows": 7334,
   "regions": {
     "ERCO": "ERCOT (Texas)",
     "CISO": "California ISO",
@@ -13,9 +13,9 @@
     "ISNE": "ISO New England"
   },
   "diagnostics": {
-    "max_rhat": 1.006799210918571,
-    "min_ess_bulk": 723.3476209693857,
-    "min_ess_tail": 1060.1691682413013,
+    "max_rhat": 1.0079893174158399,
+    "min_ess_bulk": 789.561126085268,
+    "min_ess_tail": 1182.7541323969776,
     "divergences": 0
   }
 }
